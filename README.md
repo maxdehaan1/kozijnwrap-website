@@ -80,13 +80,16 @@ artikelen erover zijn weg (doorverwezen in `vercel.json`: schilderen naar /kozij
 /kozijnwrappen). Wat er nog staat, gaat over iets anders: stuc- en schilderwerk als nadeel van vervangen, en de
 schilder als adres voor houten kozijnen.
 Linksboven in beeld staat wat je ziet. Hij speelt de drie na elkaar zodra hij in beeld is en pauzeert
-daarbuiten; daarna staat er 5,5 seconden een kaart over het beeld met "Welke past bij jouw kozijn?" en
-de knop naar de keuzehulp (`.hk-slot`), en dan begint het opnieuw. Een klik op een keuze speelt die
+daarbuiten; daarna staat er 5 seconden een kaart over het beeld met "Welke past bij jouw kozijn?" en
+de knop naar de keuzehulp (`.hk-slot`), en dan begint het nog één keer opnieuw; na twee rondes blijft
+de kaart staan. `js/hero-laden.js` haalt de motor en de verhalen (200 kB) pas op als de pagina klaar is. Houdt
+een apparaat het 3D-beeld niet bij, dan staat per keuze het eindbeeld stil. Een klik op een keuze speelt die
 keuze en blijft daar staan. Er is een pauzeknop. Bij "minder beweging" staat per keuze het eindbeeld
 stil (en komt de kaart niet); zonder WebGL2 wisselen foto's (`images/keuze-*.jpg`). Het startbeeld
 (`images/keuze-start-*`) staat er tot het canvas tekent. Bron: `beweging/3d kozijn/kozijn-keuze.js` in
 iwrap-project, gekopieerd naar `js/kozijn-keuze.js`; de motor zelf is `js/kozijn-3d.js` (dezelfde als
-op iwrap.nl). Na een wijziging daar: beide bestanden opnieuw kopiëren en de beelden opnieuw maken met
+op iwrap.nl). Na een wijziging daar: beide bestanden opnieuw kopiëren (let op: `kozijn-keuze.js` is op 22 december 2026 hier aangepast: korter, twee
+rondes, stil op een traag apparaat; neem dat eerst over in de bron) en de beelden opnieuw maken met
 `python3 keuze_beelden.py` (zie de LEES MIJ daar).
 
 **Codes in de bron** (`src/pages/`), door `build.py` vervangen:
@@ -135,7 +138,9 @@ artikel", verwante artikelen en de brug zet `build.py` er zelf bij.
 
 ```
 build.py              Generator: bouwt src/pages/ naar de root
-vercel.json           cleanUrls, cachekoppen, securitykoppen
+vercel.json           cleanUrls, cachekoppen, securitykoppen (geen inline scripts), /api/reviews
+.vercelignore         Wat niet online gaat: de bron, de gereedschappen en deze README
+data/                 Kopie van de reviews van iwrap.nl, voor het bouwen
 src/pages/            De bron van elke pagina (metadata + inhoud)
 
 index.html            Homepage: herstellen of wrappen? (3D), de route (gegenereerd)
@@ -157,6 +162,9 @@ css/
   blog.css            Artikelen: kruimelpad, diagrammen, slotkader
   keuzehulp.css       Alleen de keuzehulp
 js/
+  hero-laden.js       Haalt het 3D-kozijn van de hero op als de pagina klaar is
+  keuzehulp.js        De vragen en uitkomsten van /keuzehulp
+  reviews.js          Het Google-cijfer van iWrap, live
   menu.js             Het menu op telefoon en tablet (zelfde bestand als op houtnerffolie.nl)
   voorna.js           De voor/na-schuif (op /kozijnwrappen)
   kozijn-3d.js        De 3D-motor van iwrap.nl (kopie; bron in iwrap-project/beweging/3d kozijn)
@@ -309,7 +317,7 @@ Gebruik in de bronbestanden root-relatieve links (`/blog/renolit-folie-uitgelegd
   Daaruit komen de brug naar iWrap, de regel boven elk artikel en de `author` in de
   structured data. Eén plek aanpassen dus. Op kozijnherstel.html staan ze daarnaast nog
   in de lopende tekst — die twee even meenemen als het aantal wijzigt. Net als de bedragen in de keuzehulp — die staan in
-  `src/pages/keuzehulp.html` in `PRIJS` (per omvang, bij de uitkomst folieherstel) en in het
+  `js/keuzehulp.js` in `PRIJS` (per omvang, bij de uitkomst folieherstel) en in het
   veld `prijs` op de uitkomst `vervangen` — en verder in het kostenartikel en in het blok
   "Ook als het maar om een paar dorpels gaat".
 - Bezoekers worden geteld met Vercel Web Analytics (zonder cookies). De uitgaande links naar
@@ -356,13 +364,13 @@ Gebruik in de bronbestanden root-relatieve links (`/blog/renolit-folie-uitgelegd
   en "kozijnwrap.nl (keuzehulp)" als herkomst in de aanvraag. Die doorverwijzingen staan in
   `vercel.json` van iwrap.nl. Verander de utm-codes hier dus niet zonder ze daar mee te
   veranderen.
-- **Het reviewcijfer van iWrap loopt live mee.** Bij het bouwen komt het uit `reviews.json`
-  van iwrap.nl (`../iwrap-project/`), via `{{iwrap.reviews_score}}` en
-  `{{iwrap.reviews_aantal}}` in de bron; `{{iwrap.reviewkaarten}}` zet er twee echte reviews
-  bij. In de browser haalt een klein script (`LIVE_REVIEWS` in `build.py`) daarna de live
-  stand op bij `iwrap.nl/api/reviews`, die hem van Google heeft. Zo klopt het aantal ook
-  tussen twee builds door. Tot iwrap.nl is overgezet antwoordt alleen
-  `iwrap-website.vercel.app`; het script probeert ze allebei.
+- **Het reviewcijfer van iWrap loopt live mee.** Bij het bouwen komt het uit `reviews.json` van
+  iwrap.nl (`../iwrap-project/` of `../iWrap-website/`), met een kopie in `data/iwrap-reviews.json`
+  voor als die map er niet naast staat. In de browser haalt `js/reviews.js` daarna de live stand op bij
+  `/api/reviews`. Dat is een doorgeefluik (`rewrites` in `vercel.json`) naar
+  `iwrap-website.vercel.app/api/reviews`, zodat de browser van een bezoeker niets bij een andere site
+  ophaalt. De API heeft de stand pas echt van Google als `GOOGLE_PLACES_API_KEY` in het Vercel-project
+  van iwrap.nl staat.
 - **Het domein kozijnwrap.nl** moet in het DNS naar Vercel wijzen (bij GPO hosting):
   A-record `@` naar `76.76.21.21`, CNAME `www` naar `cname.vercel-dns.com`, en het domein
   toegevoegd in het Vercel-project. Op 25 oktober 2026 wees het nog naar de oude hosting en

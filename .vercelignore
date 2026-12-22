@@ -1,0 +1,9 @@
+# Alleen de site zelf gaat online, niet de bron en de notities.
+README.md
+build.py
+serve.py
+/src
+/tools
+/data
+.claude
+.DS_Store

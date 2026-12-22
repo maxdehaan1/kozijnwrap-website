@@ -13,7 +13,7 @@
      tocht en klemt. Het wordt eruit getild en er zakt een nieuw in. Dat daar stucwerk,
      schilderwerk en een vensterbank bij horen, zegt de tekst ernaast.
    Na de drie verhalen komt er een eindbeeld met de knop naar de keuzehulp (.hk-slot, HTML), en
-   dan begint het rondje opnieuw.
+   dan begint het rondje nog één keer opnieuw.
 
    teken(ctx, t, W, H, { optie: "herstel" | "kleur" | "vervang" })
    status(optie, t): de korte regel linksboven in beeld ({ tekst, soort }).
@@ -43,24 +43,24 @@
   function cam(rijen, duur, eind) { return rijen.concat([[duur].concat(eind || EIND)]); }
   var V = {
     herstel: {
-      duur: 6.4,
+      duur: 5.4,
       T: { oud: [0.65, 2.35], nieuw: [0.95, 2.65], oudS: [2.3, 3.0], nieuwS: [2.6, 3.35], glans: [3.7, 4.9] },
       status: [[0, 0.95, "Versleten folie", "rood"], [0.95, 3.5, "Oude folie eraf, nieuwe erop", ""], [3.5, 99, "Hersteld, in dezelfde kleur", "mint"]]
     },
     kleur: {
-      duur: 6.4,
+      duur: 5.4,
       T: { nieuw: [0.8, 2.6], nieuwS: [2.55, 3.3], glans: [3.65, 4.85] },
       status: [[0, 0.8, "Goed kozijn, in crème", ""], [0.8, 3.45, "Folie in een nieuwe kleur eroverheen", ""], [3.45, 99, "Nieuwe kleur: antraciet", "donker"]]
     },
     vervang: {
-      duur: 8.6,
+      duur: 7.8,
       T: { lek: [0.1, 0.8], scheur: [0.35, 0.65], tocht: [1.35, 3.0], uit: [2.75, 4.25], wissel: 4.4, in_: [4.55, 6.15], glans: [6.4, 7.5], stof: [2.8, 4.4] },
       status: [[0, 1.45, "Het kozijn is kapot en lekt", "rood"], [1.45, 2.8, "Het tocht en het klemt", "rood"], [2.8, 4.55, "Het kozijn gaat eruit", ""], [4.55, 99, "Nieuw kozijn, met stuc- en schilderwerk", ""]]
     }
   };
-  V.herstel.CAM = cam([[0, 346, 74, 1.52, 52, 13, 880, 0.56], [0.75, 338, 78, 1.46, 50, 14, 900, 0.56], [2.1, 280, 98, 1.16, 44, 13, 1020, 0.58], [3.5, 254, 118, 0.98, 39, 11, 1130, 0.6]], 6.4);
-  V.kleur.CAM = cam([[0, 300, 92, 1.28, 46, 12, 980, 0.57], [0.8, 296, 94, 1.26, 45, 12, 990, 0.57], [2.3, 268, 104, 1.12, 42, 11, 1050, 0.59], [3.4, 254, 118, 0.98, 39, 11, 1130, 0.6]], 6.4);
-  V.vervang.CAM = cam([[0, 222, 112, 1.2, 41, 12, 1010, 0.6], [1.45, 236, 114, 1.1, 40, 11, 1060, 0.6], [2.75, 250, 118, 1.0, 39, 11, 1110, 0.6], [4.4, 250, 128, 0.92, 38, 10, 1160, 0.6], [6.2, 252, 122, 0.95, 38, 11, 1150, 0.6]], 8.6);
+  V.herstel.CAM = cam([[0, 346, 74, 1.52, 52, 13, 880, 0.56], [0.75, 338, 78, 1.46, 50, 14, 900, 0.56], [2.1, 280, 98, 1.16, 44, 13, 1020, 0.58], [3.5, 254, 118, 0.98, 39, 11, 1130, 0.6]], 5.4);
+  V.kleur.CAM = cam([[0, 300, 92, 1.28, 46, 12, 980, 0.57], [0.8, 296, 94, 1.26, 45, 12, 990, 0.57], [2.3, 268, 104, 1.12, 42, 11, 1050, 0.59], [3.4, 254, 118, 0.98, 39, 11, 1130, 0.6]], 5.4);
+  V.vervang.CAM = cam([[0, 222, 112, 1.2, 41, 12, 1010, 0.6], [1.45, 236, 114, 1.1, 40, 11, 1060, 0.6], [2.75, 250, 118, 1.0, 39, 11, 1110, 0.6], [4.4, 250, 128, 0.92, 38, 10, 1160, 0.6], [6.2, 252, 122, 0.95, 38, 11, 1150, 0.6]], 7.8);
   var OPTIES = ["herstel", "kleur", "vervang"];
 
   /* Hulp ------------------------------------------------------------------------------------ */
@@ -304,7 +304,7 @@
        een regel .hk-status, een knop .hk-pauze, en per keuze een knop [data-optie] met daarin
        een balkje .hk-balk > i (hoe ver het verhaal is) en direct erachter zijn paneel (.hk-paneel).
      Speelt de drie verhalen achter elkaar zodra de hero in beeld is; daarna staat er een paar seconden
-     een kaart met de knop naar de keuzehulp (.hk-slot), en dan begint het opnieuw. Een klik op een
+     een kaart met de knop naar de keuzehulp (.hk-slot), en dan begint het nog één keer opnieuw; daarna blijft die kaart staan. Een klik op een
      keuze speelt die keuze en blijft daar staan. Pauzeert buiten beeld. Wie
      "minder beweging" aan heeft, ziet per keuze het eindbeeld, zonder beweging. Zonder WebGL2
      wisselt de poster per keuze (data-poster op de knop). */
@@ -321,8 +321,10 @@
     if (!kan) el.classList.add("hk-geen-webgl");
     var nr = 0, t = 0, auto = !rustig, speelt = false, gepauzeerd = false, inBeeld = false, raf = 0, vorig = 0;
     var W = 0, H = 0, duurGem = 8, traag = false, overslaan = false, getekend = 0, rust = 0, statusNu = "";
-    var RUST = 1.4;   // zo lang blijft het eindbeeld staan voordat de volgende keuze begint
-    var SLOT = 5.5, slotOpen = false, slotT = 0;   // de kaart met de keuzehulp na het laatste verhaal
+    var RUST = 1.0;   // zo lang blijft het eindbeeld staan voordat de volgende keuze begint
+    var SLOT = 5, slotOpen = false, slotT = 0;   // de kaart met de keuzehulp na het laatste verhaal
+    var RONDES = 2, ronde = 1;   // daarna blijft de kaart staan: een pagina die openstaat, hoeft niet te blijven rekenen
+    var TRAAG = 110, beelden = 0, tussen = 0;   // gemiddeld meer dan zoveel ms tussen twee beelden: dan liever stilstaand
 
     function toonSlot(aan) {
       slotOpen = aan; slotT = 0;
@@ -376,11 +378,19 @@
       raf = requestAnimationFrame(lus);
       if (traag && (overslaan = !overslaan)) return;             // gelijkmatig 30 beelden per seconde
       var dt = (nu - vorig) / 1000; vorig = nu;
+      // Een apparaat dat het 3D-beeld niet bijhoudt, krijgt per keuze het eindbeeld, zoals bij "minder beweging".
+      if (++beelden > 3 && beelden <= 15) {
+        tussen += Math.min(dt, 1) * 1000 / 12;
+        if (beelden === 15 && tussen > TRAAG) { rustig = true; auto = false; stop(); t = V[naam()].duur; beeld(); return; }
+      }
       if (dt > 0.25 || dt < 0) dt = 1 / 60;
       var duur = V[naam()].duur;
       if (t < duur) { t = Math.min(duur, t + dt); beeld(); }
       else if (auto) {
-        if (slotOpen) { slotT += dt; if (slotT >= SLOT) { toonSlot(false); kies(0, true); } }
+        if (slotOpen) { slotT += dt; if (slotT >= SLOT) {
+          if (ronde >= RONDES) { ronde = 0; stop(); stand(); return; }
+          ronde++; toonSlot(false); kies(0, true);
+        } }
         else {
           rust += dt;
           if (rust >= RUST) {
@@ -448,6 +458,6 @@
 
   window.iwrapKozijnKeuze = {
     teken: teken, status: status, opties: OPTIES,
-    duur: 8.6, duren: { herstel: V.herstel.duur, kleur: V.kleur.duur, vervang: V.vervang.duur }
+    duur: 7.8, duren: { herstel: V.herstel.duur, kleur: V.kleur.duur, vervang: V.vervang.duur }
   };
 })();
