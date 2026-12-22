@@ -12,7 +12,7 @@
   var STAPPEN = {
     materiaal: {
       vraag: "Waarvan is je kozijn gemaakt?",
-      hint: "Kunststof voelt glad en licht aan, aluminium hard en koud. Twijfel je? Kies dan &lsquo;weet ik niet&rsquo; — dan lopen we gewoon door.",
+      hint: "Kunststof voelt glad en licht aan, aluminium hard en koud. Twijfel je? Kies dan &lsquo;weet ik niet&rsquo;, dan lopen we gewoon door.",
       opties: [
         { label: "Kunststof", sub: "de meest voorkomende soort bij woningen van na 1980", next: "sluiting" },
         { label: "Aluminium", sub: "vaak bij nieuwbouw, bedrijfspanden en schuifpuien", uitkomst: "aluminium" },
@@ -22,7 +22,7 @@
     },
     sluiting: {
       vraag: "Sluit het raam of de deur nog goed?",
-      hint: "Dit is de belangrijkste vraag van de vier. Tocht of klemmen wijst op het profiel of het hang- en sluitwerk — en dat los je niet op met een nieuwe toplaag.",
+      hint: "Dit is de belangrijkste vraag van de vier. Tocht of klemmen wijst op het profiel of het hang- en sluitwerk, en dat los je niet op met een nieuwe toplaag.",
       opties: [
         { label: "Ja, het sluit prima", sub: "geen tocht, klemt niet, geen zichtbare kieren", next: "schade" },
         { label: "Nee, het tocht of klemt", sub: "of er zitten kieren, of het raam sluit niet meer goed aan", uitkomst: "vervangen" }
@@ -30,7 +30,7 @@
     },
     schade: {
       vraag: "Wat zie je aan het kozijn?",
-      hint: "Kijk vooral naar de hoeken, de randen en de zonkant — daar begint het altijd.",
+      hint: "Kijk vooral naar de hoeken, de randen en de zonkant: daar begint het altijd.",
       opties: [
         { label: "De kleur is vervaagd, dof of vergeeld", sub: "vaak duidelijk verschil tussen de zon- en de schaduwkant", next: "omvang", klacht: "verweerd" },
         { label: "De folie laat los of bladdert", sub: "meestal het eerst op hoeken en profielranden", next: "omvang", klacht: "laat-los" },
@@ -61,7 +61,7 @@
     herstel: {
       type: "go",
       verdict: "Folieherstel",
-      titel: "Je kozijn is nog goed — alleen de toplaag is versleten",
+      titel: "Je kozijn is nog goed, alleen de toplaag is versleten",
       tekst: "Het profiel sluit nog goed en is technisch in orde. Wat je ziet is de folie: die veroudert door zon en weer, terwijl het kozijn eronder nog decennia meegaat. Die laag vervangen is een fractie van de kosten van een nieuw kozijn, en het is in een of twee dagen gebeurd. Het kozijn blijft daarbij in de gevel zitten en het glas erin, dus er wordt niets uitgebroken en er komt geen stucadoor of schilder aan te pas.",
       cta: "Offerte aanvragen bij iWrap",
       ctaHref: OFFERTE + "herstel",
@@ -72,7 +72,7 @@
       type: "stop",
       verdict: "Kozijnwrappen",
       titel: "Dit is een stijlkeuze, geen herstelvraag",
-      tekst: "Er is niets mis met je kozijn — je wilt een andere kleur of uitstraling. Dat heet wrappen, en dat is ander werk dan herstel. <b>Wij voeren wrappen zelf niet uit</b>, dus we sturen je liever eerlijk door dan dat we doen alsof. Op de wrappen-pagina staat waar je op moet letten bij het kiezen van een partij.",
+      tekst: "Er is niets mis met je kozijn, je wilt een andere kleur of uitstraling. Dat heet wrappen, en dat is ander werk dan herstel. <b>Wij voeren wrappen zelf niet uit</b>, dus we sturen je liever eerlijk door dan dat we doen alsof. Op de wrappen-pagina staat waar je op moet letten bij het kiezen van een partij.",
       cta: "Waar je op moet letten bij wrappen",
       ctaHref: "/kozijnwrappen",
       tweede: { label: "Kozijnen laten wrappen", href: "/blog/kozijnen-laten-wrappen" }
@@ -81,7 +81,7 @@
       type: "stop",
       verdict: "Vervangen",
       titel: "Hier lost nieuwe folie je probleem niet mee op",
-      tekst: "Tocht, klemmen of kieren betekent dat het probleem in het profiel zelf zit, of in het hang- en sluitwerk. Een nieuwe toplaag maakt het kozijn mooier, maar verandert daar niets aan — en dan heb je over twee jaar hetzelfde probleem plus de kosten van het foliewerk. Hiervoor moet je bij een kozijnleverancier zijn.",
+      tekst: "Tocht, klemmen of kieren betekent dat het probleem in het profiel zelf zit, of in het hang- en sluitwerk. Een nieuwe toplaag maakt het kozijn mooier, maar verandert daar niets aan, en dan heb je over twee jaar hetzelfde probleem plus de kosten van het foliewerk. Hiervoor moet je bij een kozijnleverancier zijn.",
       prijs: "Let bij het vergelijken van offertes op wat er níet in staat: een vervangingsofferte dekt meestal het kozijn met glas en montage, terwijl stucwerk aan de dagkanten, schilderwerk binnen, vensterbanken en de afvoer van het oude kozijn er nog bij komen.",
       tweede: { label: "Lees de volledige afweging", href: "/blog/kozijn-vervangen-of-herstellen" }
     },
@@ -96,7 +96,7 @@
       type: "stop",
       verdict: "Aluminium kozijn",
       titel: "Bij aluminium gaat het om de coating, niet om folie",
-      tekst: "Aluminium kozijnen hebben een gemoffelde fabriekscoating in plaats van een folielaag. Verweert die, dan is spuiten of wrappen de route — niet folieherstel. <b>Wij werken uitsluitend met kunststof kozijnen</b>, dus hiervoor kunnen we je niet helpen.",
+      tekst: "Aluminium kozijnen hebben een gemoffelde fabriekscoating in plaats van een folielaag. Verweert die, dan is spuiten of wrappen de route, niet folieherstel. <b>Wij werken uitsluitend met kunststof kozijnen</b>, dus hiervoor kunnen we je niet helpen.",
       cta: "Lees meer over wrappen op aluminium",
       ctaHref: "/kozijnwrappen",
       tweede: { label: "Terug naar het overzicht", href: "/" }
