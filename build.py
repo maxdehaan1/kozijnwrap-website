@@ -82,19 +82,43 @@ IWRAP = {
     "reviews": [],
 }
 
+# iWrap voor zoekmachines en AI-assistenten: dezelfde gegevens en hetzelfde @id als op iwrap.nl, zodat
+# ze begrijpen dat het om hetzelfde bedrijf gaat. Verandert er daar iets, verander het dan hier mee.
+IWRAP_KORT = {"@type": "HomeAndConstructionBusiness", "@id": "https://iwrap.nl/#bedrijf",
+              "name": "iWrap", "url": "https://iwrap.nl/"}
+IWRAP_BEDRIJF = dict(IWRAP_KORT, **{
+    "legalName": "iWrap VOF", "email": "info@iwrap.nl", "telephone": "+31614415877",
+    "address": {"@type": "PostalAddress", "streetAddress": "Neuweg 128", "postalCode": "1214 GZ",
+                "addressLocality": "Hilversum", "addressRegion": "Noord-Holland", "addressCountry": "NL"},
+    "areaServed": {"@type": "Country", "name": "Nederland"}, "foundingDate": "2014",
+    "vatID": "NL861770225B01",
+    "identifier": {"@type": "PropertyValue", "propertyID": "KvK", "value": "80710964"},
+})
+
+REVIEWS_KOPIE = ROOT / "data" / "iwrap-reviews.json"
+
+
 def _iwrap_reviews():
-    """Reviewscore en -aantal uit ../iwrap-project/reviews.json, het bestand dat
-    iwrap.nl bijhoudt (python3 reviews.py daar). Ontbreekt het, dan blijven de
-    getallen hierboven staan."""
-    pad = Path(__file__).resolve().parent.parent / "iwrap-project" / "reviews.json"
-    try:
-        r = json.loads(pad.read_text(encoding="utf-8"))
+    """Reviewscore, -aantal en de reviews zelf uit reviews.json, het bestand dat iwrap.nl bijhoudt
+    (python3 reviews.py daar). Staat de map van iwrap.nl naast deze, dan komt het daaruit en gaat er
+    een kopie naar data/. Anders telt die kopie, zodat de reviews er bij elke build op staan, waar
+    je ook bouwt."""
+    ouder = ROOT.resolve().parent
+    bronnen = [ouder / "iwrap-project" / "reviews.json", ouder / "iWrap-website" / "reviews.json", REVIEWS_KOPIE]
+    for pad in bronnen:
+        if not pad.exists():
+            continue
+        tekst = pad.read_text(encoding="utf-8")
+        r = json.loads(tekst)
         IWRAP["reviews_score"] = str(r["score"]).replace(".", ",")
         IWRAP["reviews_aantal"] = str(r["aantal"])
         IWRAP["reviews_url"] = "https://search.google.com/local/reviews?placeid=" + r["place_id"]
         IWRAP["reviews"] = r["reviews"]
-    except (OSError, ValueError, KeyError):
-        pass
+        if pad != REVIEWS_KOPIE:
+            REVIEWS_KOPIE.parent.mkdir(exist_ok=True)
+            REVIEWS_KOPIE.write_text(tekst, encoding="utf-8")
+        return
+    raise SystemExit("Geen reviews gevonden: %s ontbreekt" % REVIEWS_KOPIE)
 
 
 def render_reviewkaarten(aantal=2):
@@ -116,34 +140,6 @@ def render_reviewkaarten(aantal=2):
 # Werkt pas als Analytics aanstaat in het Vercel-project (zie LIVEGANG.md van iwrap).
 ANALYTICS = '\n<script defer src="/_vercel/insights/script.js"></script>'
 
-# Het cijfer van iWrap live: de API van iwrap.nl heeft het van Google. Lukt het
-# ophalen niet, dan blijft de stand van de laatste build staan. Tot iwrap.nl naar
-# de nieuwe site is overgezet, antwoordt alleen het Vercel-adres.
-LIVE_REVIEWS = """<script>
-(function () {
-  var velden = document.querySelectorAll("[data-rv]");
-  function zet(d) {
-    window.iwrapReviews = d;
-    velden.forEach(function (v) { v.textContent = v.getAttribute("data-rv") === "score" ? d.score_tekst : String(d.aantal); });
-  }
-  try {
-    var b = JSON.parse(sessionStorage.getItem("iwrap-reviews"));
-    if (b && b.d && Date.now() - b.t < 1800000) return zet(b.d);
-  } catch (e) {}
-  if (!window.fetch) return;
-  var bronnen = ["https://iwrap.nl/api/reviews", "https://iwrap-website.vercel.app/api/reviews"];
-  (function probeer(i) {
-    if (i >= bronnen.length) return;
-    fetch(bronnen[i]).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
-      if (!d || !d.aantal) throw d;
-      try { sessionStorage.setItem("iwrap-reviews", JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
-      zet(d);
-    }).catch(function () { probeer(i + 1); });
-  })(0);
-})();
-</script>"""
-
-
 _iwrap_reviews()
 
 # De kleuren van de site (css/style.css): "hemel" (hemelsblauw, gekozen door Max op 17 november
@@ -161,11 +157,13 @@ PALETTEN = {
 # Het beeldmerk: een kozijn van voren, met de onderdorpel in een lichte kleur. Dat is het verhaal
 # van de site: de dorpel is bijna altijd het eerst versleten. In de kleuren van het palet; leesbaar
 # tot 16px, waar een fijnere tekening dichtslibt.
+# build.py schrijft het als /favicon.svg; Google toont alleen een beeldmerk met een eigen adres. Bij
+# een ander palet ook favicon.ico en apple-touch-icon.png opnieuw maken.
 FAVICON = (
-    "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
-    "<rect width='64' height='64' rx='14' fill='%%23%(merk)s'/>"
-    "<path d='M14 12h36v36H14z M22 20v20h20V20z' fill='%%23%(papier)s' fill-rule='evenodd'/>"
-    "<path d='M14 40h36v8H14z' fill='%%23%(licht)s'/></svg>"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+    "<rect width='64' height='64' rx='14' fill='#%(merk)s'/>"
+    "<path d='M14 12h36v36H14z M22 20v20h20V20z' fill='#%(papier)s' fill-rule='evenodd'/>"
+    "<path d='M14 40h36v8H14z' fill='#%(licht)s'/></svg>"
 ) % PALETTEN[PALET]
 
 WORDMARK = (
@@ -494,6 +492,18 @@ def render_volgende(slug):
     )
 
 
+def kleine_beelden(body):
+    """Foto's waarvan ook een versie van 640 pixels bestaat: een telefoon haalt die op."""
+    def bron(m):
+        naam = m.group(1)
+        breed = {"kozijn-beschadigd": 1000, "kozijn-hersteld": 1000, "proces-squeegee": 1372}[naam]
+        return ('<source type="image/webp" srcset="/images/%s-640.webp 640w, /images/%s.webp %dw" '
+                'sizes="(max-width:820px) 100vw, 540px">' % (naam, naam, breed))
+    namen = "kozijn-beschadigd|kozijn-hersteld|proces-squeegee"
+    body = re.sub(r'<source srcset="/images/(%s)\.webp" type="image/webp">' % namen, bron, body)
+    return re.sub(r'<source type="image/webp" srcset="/images/(%s)\.webp">' % namen, bron, body)
+
+
 def url_for(slug):
     """Schone URL zonder .html — vercel.json heeft cleanUrls aan staan."""
     if slug == "index":
@@ -535,8 +545,8 @@ def render_nav(slug):
         '    </nav>\n'
         '    <div class="nav-knoppen">\n'
         '      <a%s href="/keuzehulp">Keuzehulp</a>\n'
-        '      <a class="nav-cta knop-iwrap" href="%s" target="_blank" rel="noopener" aria-label="Offerte aanvragen bij iWrap">'
-        '<span class="lang">Offerte bij iWrap</span><span class="kort" aria-hidden="true">Offerte</span></a>\n'
+        '      <a class="nav-cta knop-iwrap" href="%s" target="_blank" rel="noopener">'
+        '<span class="lang">Offerte bij iWrap</span><span class="kort">Offerte</span></a>\n'
         '      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="hoofdmenu">'
         '<span class="bars" aria-hidden="true"></span><span class="nav-toggle-woord">Menu</span></button>\n'
         '    </div>\n'
@@ -586,7 +596,7 @@ def render_familie():
         '<span class="fam-merk fam-hn"><span class="f1">houtnerf</span><span class="f2">folie</span><span class="f3">.nl</span></span>'
         '<span class="fam-rol">Alles over Renolit folie en de kleuren</span></span></li>\n'
         '    </ul>\n'
-        '  </div>\n')
+        '  </div>\n' % IWRAP["site"])
 
 
 def render_head(meta, ver):
@@ -607,7 +617,12 @@ def render_head(meta, ver):
         # gezicht. iWrap is de partij met de ervaring; dat hoort in het schema
         # te staan, net als in de regel bovenaan het artikel ("Door iWrap").
         if b.get("@type") == "BlogPosting":
-            b["author"] = {"@type": "Organization", "name": IWRAP["naam"], "url": IWRAP["site"]}
+            b["author"] = b["publisher"] = dict(IWRAP_KORT)
+            b["image"] = img
+            b["inLanguage"] = "nl-NL"
+        if b.get("@type") == "WebSite":
+            b["@id"] = SITE + "/#website"
+            b["publisher"] = IWRAP_BEDRIJF
     blocks = "\n".join(
         '<script type="application/ld+json">\n%s\n</script>'
         % json.dumps(b, ensure_ascii=False, separators=(",", ":"))
@@ -636,8 +651,9 @@ def render_head(meta, ver):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
-<link rel="icon" href="{favicon}">
+{canonical}<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="{ogtype}">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:site_name" content="Kozijnwrap.nl">
@@ -657,7 +673,7 @@ def render_head(meta, ver):
         title=meta["title"],
         desc=meta["description"],
         url=url,
-        favicon=FAVICON,
+        canonical="" if meta.get("noindex") else '<link rel="canonical" href="%s">\n' % url,
         ogtype=meta.get("ogType", "website"),
         ogtitle=og_title,
         ogdesc=og_desc,
@@ -673,7 +689,8 @@ def read_page(path):
     m = re.match(r"\s*<!--(.*?)-->\s*(.*)", raw, re.S)
     if not m:
         raise SystemExit("Geen metadatablok in %s" % path)
-    return json.loads(m.group(1)), m.group(2).strip()
+    # Ook in de omschrijving telt het aantal jaren vanzelf door.
+    return json.loads(m.group(1).replace("{{iwrap.jaren}}", IWRAP_JAREN)), m.group(2).strip()
 
 
 def build():
@@ -713,11 +730,22 @@ def build():
         scripts = '\n<script defer src="/js/menu.js?v=%s"></script>' % ver
         if 'class="vergelijk' in body:
             scripts += '\n<script defer src="/js/voorna.js?v=%s"></script>' % ver
-        # De hero met het 3D-kozijn: eerst de motor (dezelfde als op iwrap.nl), dan de vier verhalen.
+        # De hero met het 3D-kozijn. De motor (dezelfde als op iwrap.nl) en de verhalen zijn samen 200 kB;
+        # js/hero-laden.js haalt ze pas op als de pagina zelf klaar is.
         if "data-kozijn-keuze" in body:
-            scripts += ('\n<script defer src="/js/kozijn-3d.js?v=%s"></script>'
-                        '\n<script defer src="/js/kozijn-keuze.js?v=%s"></script>' % (ver, ver))
-        live = "\n" + LIVE_REVIEWS if ("data-rv" in body or "iwrapReviews" in body) else ""
+            body = body.replace("data-kozijn-keuze>", 'data-kozijn-keuze data-motor="/js/kozijn-3d.js?v=%s" data-verhalen="/js/kozijn-keuze.js?v=%s">' % (ver, ver))
+            scripts += '\n<script defer src="/js/hero-laden.js?v=%s"></script>' % ver
+        # De getekende diagrammen schuiven op een telefoon opzij: ook met het toetsenbord.
+        body = body.replace('<div class="dg-scroll">', '<div class="dg-scroll" tabindex="0" role="group" aria-label="Tekening">')
+        body = kleine_beelden(body)
+        # Op de 404 staat de route direct onder de h1.
+        if slug == "404":
+            body = body.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+        # Het cijfer van iWrap live (js/reviews.js). Lukt dat niet, dan blijft de stand van de build staan.
+        if "data-rv" in body or 'id="kh"' in body:
+            scripts += '\n<script defer src="/js/reviews.js?v=%s"></script>' % ver
+        if 'id="kh"' in body:
+            scripts += '\n<script defer src="/js/keuzehulp.js?v=%s"></script>' % ver
         out = ROOT / (meta["slug"] + ".html")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(
@@ -728,7 +756,7 @@ def build():
             '<a class="skip" href="#inhoud">Naar de inhoud</a>\n%s\n\n'
             "%s\n\n"
             '<main id="inhoud">\n\n%s\n</main>\n\n'
-            "%s\n%s%s%s\n"
+            "%s\n%s%s\n"
             "</body>\n"
             "</html>\n"
             % (
@@ -740,11 +768,12 @@ def build():
                 body,
                 render_footer(slug),
                 scripts,
-                live,
                 "" if meta.get("noindex") else ANALYTICS,
             )
         )
         print("  %s" % out.relative_to(ROOT))
+
+    (ROOT / "favicon.svg").write_text(FAVICON + "\n")
 
     # Sitemap uit dezelfde bron, zodat er nooit een pagina in ontbreekt.
     entries = []

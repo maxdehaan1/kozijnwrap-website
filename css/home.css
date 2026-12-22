@@ -73,6 +73,14 @@
 }
 @media (prefers-reduced-motion: reduce){ .hk-beeld canvas.hk-in{animation:none;} }
 
+/* Op een telefoon staan de zes klachten als rij, met de foto links: zo is de lijst half zo lang. */
+@media (max-width:560px){
+  body.home .klacht{display:grid;grid-template-columns:34% minmax(0,1fr);border-radius:20px;}
+  body.home .klacht picture{position:relative;}
+  body.home .klacht img{position:absolute;inset:0;height:100%;aspect-ratio:auto;}
+  body.home .klacht .tekst{padding:14px 16px 16px;gap:6px;}
+}
+
 /* Een zin onder een raster, met een link erachter. */
 .onder-raster{margin:26px 0 0;font-size:1.06rem;color:#3a4047;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;}
 

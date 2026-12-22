@@ -123,9 +123,11 @@ a.route-stap:hover{transform:translateY(-3px);box-shadow:0 24px 44px -30px rgba(
 .route-boven{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
 .route-nr{width:34px;height:34px;flex-shrink:0;border-radius:50%;background:var(--merk-wash);color:var(--merk);font-family:var(--kop);font-weight:700;font-size:.98rem;display:inline-flex;align-items:center;justify-content:center;}
 .route-stap .icoon{color:var(--merk-tekst);width:28px;height:28px;}
-.route-stap h3{font-size:var(--kaart-titel);margin:0;}
+.route-stap h2,.route-stap h3{font-size:var(--kaart-titel);margin:0;}
 .route-stap p{font-size:1.02rem;color:var(--sub);margin:0;line-height:1.5;}
 .route-stap .verder{margin-top:auto;padding-top:14px;}
+/* Het pijltje achter de link in de kleur en maat van de link (op het groene iWrap-vlak was het blauw). */
+.route-stap .verder .icoon{width:18px;height:18px;color:inherit;}
 /* Een tint donkerder dan de knoppen van iWrap: dan haalt de mintkleurige link "Offerte bij iWrap" 5,8:1
    in plaats van 4,47:1 (leesbaarheid, 19 november 2026). */
 .route-stap.iwrap{background:var(--iwrap-hover);border-color:transparent;color:#fff;}
